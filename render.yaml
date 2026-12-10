@@ -1,0 +1,34 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# In Render: New → Blueprint → pick this GitHub repository. Every push to the default
+# branch redeploys automatically.
+#
+# A persistent disk keeps the SQLite database across deploys and restarts. Disks need a
+# paid instance type (Starter or above); the free type has no disk and would lose all data.
+services:
+  - type: web
+    name: organic-traffic-engine
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: ote-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      # Render terminates TLS in one proxy hop in front of the service.
+      - key: TRUST_PROXY
+        value: "1"
+      # No private network on Render: the admin UI is protected by this password instead.
+      - key: ADMIN_ALLOWED_CIDRS
+        value: none
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      # Optional: set to your custom domain (e.g. https://ote.example.com). When empty,
+      # the service's onrender.com URL (RENDER_EXTERNAL_URL) is used automatically.
+      - key: PUBLIC_BASE_URL
+        sync: false

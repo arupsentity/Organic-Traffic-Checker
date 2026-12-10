@@ -1,0 +1,19 @@
+services:
+  ote:
+    build: .
+    image: organic-traffic-engine:latest
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_DIR: /data
+    # Published on the host's loopback interface only. Put a reverse proxy in front
+    # (see docs/DEPLOYMENT.md) to expose the public tracking endpoints (/t/*, /r/*).
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ote-data:/data
+
+volumes:
+  ote-data:
